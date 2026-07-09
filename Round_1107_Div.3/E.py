@@ -1,4 +1,4 @@
-#time limit issue
+#time limit exceeded on test 3
 t = int(input())
 for i in range(t):
     n = int(input())
@@ -45,4 +45,47 @@ for i in range(t):
                         for c3 in range(c2+1,len(cluster_sizes)):
                             summ+= cluster_sizes[c1]*cluster_sizes[c2] * cluster_sizes[c3]
                 
+    print(summ)
+
+#time limit exceeded on test 5
+t = int(input())
+for i in range(t):
+    n = int(input())
+    values = [int(x) for x in input().split()]
+    edges = [[] for _ in range(n)]
+
+    for j in range(n-1):
+        x,y = [int(x) for x in input().split()]
+        edges[x-1].append(y-1)
+        edges[y-1].append(x-1)
+
+    sizes = [[] for _ in range(n)]
+    processed_edges = 0
+    while(len(edges) > processed_edges+1):
+        for j in range(len(edges)):
+            #find leaf
+            if len(edges[j]) == 1:
+                previous_cluster_size = sum(sizes[j])
+                sizes[j].append(n-1-previous_cluster_size)
+                vertex = edges[j][0]
+                sizes[vertex].append(previous_cluster_size+1)
+                for k in range(len(edges[vertex])):
+                    if edges[vertex][k] == j:
+                        edges[vertex][k], edges[vertex][-1] = edges[vertex][-1], edges[vertex][k]
+                        edges[vertex].pop() #remove with O(1)
+                        break
+                
+                edges[j].pop()
+                processed_edges += 1
+        
+    summ = 0
+    for j in range(len(values)):
+        v = values[j]
+        if int(pow(v,0.5)) == (pow(v,0.5)) :
+            for c1 in range(len(sizes[j])):
+                for c2 in range(c1+1,len(sizes[j])):
+                    summ+= sizes[j][c1]*sizes[j][c2]
+                    for c3 in range(c2+1,len(sizes[j])):
+                        summ+= sizes[j][c1]*sizes[j][c2] * sizes[j][c3]
+
     print(summ)
