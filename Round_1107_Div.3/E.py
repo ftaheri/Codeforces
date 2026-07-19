@@ -89,3 +89,81 @@ for i in range(t):
                         summ+= sizes[j][c1]*sizes[j][c2] * sizes[j][c3]
 
     print(summ)
+
+#final solution
+from collections import deque
+t = int(input())
+
+out = []
+for _ in range(t):
+    n = int(input())
+    
+    values = [int(x) for x in input().split()] 
+    
+    edges = [[] for _ in range(n)]
+    degree = [0] * n
+    
+    # Read edges
+    for _ in range(n - 1):
+        x,y = [int(x) for x in input().split()] 
+        x-=1
+        y-=1
+
+        edges[x].append(y)
+        edges[y].append(x)
+        degree[x] += 1
+        degree[y] += 1
+        
+    sizes = [[] for _ in range(n)]
+    
+    leaves = deque()
+    for j in range(n):
+        if degree[j] == 1:
+            leaves.append(j)
+            
+    processed_edges = 0
+    
+    # degree tracking 
+    while leaves and processed_edges + 1 < n:
+        j = leaves.popleft()
+        
+        previous_cluster_size = sum(sizes[j])
+        sizes[j].append(n - 1 - previous_cluster_size)
+        
+        # Find the active neighbor
+        for neighbor in edges[j]:
+            if degree[neighbor] > 0:
+                vertex = neighbor
+                break
+        
+        sizes[vertex].append(previous_cluster_size + 1)
+        
+        # Decrease degree instead of popping from the array
+        degree[j] -= 1
+        degree[vertex] -= 1
+        processed_edges += 1
+        
+        if degree[vertex] == 1:
+            leaves.append(vertex)
+    
+    summ = 0
+    for j in range(n):
+        v = values[j]
+        r = int(v**0.5)
+        if r * r == v:
+            if len(sizes[j]) < 2:
+                continue
+                
+            summ1 = 0
+            summ2 = 0
+            summ3 = 0
+            for s in sizes[j]:
+                summ1 += s
+                summ2 += s * s
+                summ3 += s * s * s
+                
+            two_pointers = (summ1 ** 2 - summ2) // 2
+            three_pointers = (summ1 ** 3 + 2 * summ3 - 3 * summ2 * summ1) // 6
+            summ += two_pointers + three_pointers
+            
+    print(summ)
